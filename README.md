@@ -102,7 +102,7 @@ performance is flat between 0.05° and 0.20° and collapses beyond 0.40°.
 
 ## Quick start
 
-Two self-contained checks; no data download needed.
+One self-contained check; no data download needed.
 
 ```bash
 python tools/reproduce_tables.py
@@ -113,15 +113,6 @@ Table 4 (sparse vs dense sampling), Table 6 (OPAL comparison, 343 anchors), Tabl
 341 events), the default operating point of Fig. 4, and the fixed-distance curves of Fig. 5, and
 compares every number with the published value: 210 checks, 0 failures
 (`reproduce_tables_output.md`). Requires Python 3 with numpy only.
-
-```bash
-python tools/verify_coldstart.py --c1
-```
-
-compares the per-event top-1 position errors in `c1_crosscheck/ours_seq*.npz` with the
-frozen reference outputs in `c1_crosscheck/reference_seq*.npz` on the 174/36/36 shared events
-of seq00/06/10: maximum deviation 0.000000 m. Requires numpy, scipy and scikit-learn; see
-`c1_crosscheck/README.md`.
 
 ## Layout
 
@@ -141,12 +132,9 @@ of seq00/06/10: maximum deviation 0.000000 m. Requires numpy, scipy and scikit-l
 | `data/kitti/opal/` | OPAL per-frame results, candidate sets, same-event summary (Tables 6 and 9) |
 | `data/kitti/karlsruhe_polemeans.npz`, `P_osm_*.npz`, `fields_seq*/`, `corners_seq*.npz` | processed map, ground-truth trajectories, map fields, extracted wall corners |
 | `data/kitti/lambda_sweep.csv`, `delta_sweep.csv`, `obs_noise.csv`, `odo_noise.csv`, `osm_noise.csv`, `map_dropout.csv`, `mapbias_gate.csv` | sensitivity and perturbation results (Tables 8, 10, 11; Fig. 6) |
-| `c1_crosscheck/` | frozen reference outputs and this package's outputs for the C1 cross-check (7 small npz files + README) |
 | `src/` | algorithm modules (corner extractor, OSM map, particle filters, KITTI loader) |
 | `tools/` | build, experiment, audit, and figure scripts |
 | `osm/README.md`, `osm/karlsruhe.osm` | OSM extract (364 MB, ODbL), its provenance and checksum, and rebuild instructions |
-| `summaries/` | author-side summary reports kept for cross-checking |
-| `RELEASE_CHECKLIST.md` | status of each reproducibility-review item, open author TODOs, and manuscript corrections made during the audit |
 | `LICENSE`, `NOTICE.md` | MIT license text (PRBonn upstream + new code) and the copyright/license breakdown |
 | `CHECKSUMS.sha256` | SHA-256 of every file in this package (`sha256sum -c CHECKSUMS.sha256`) |
 
@@ -194,8 +182,7 @@ search, fingerprint reranking, fine refinement); `exp_rung_scan.py`,
 `anytime_eval.py`, `selfstop_report.py`, `summarize_closed_loop.py` (reports);
 `exp_*.py` (perturbation and sensitivity experiments); `baseline_*.py`,
 `unified_compare.py` (classical baselines); `opal_*.py` (OPAL export, candidate
-generation, same-event matching); `fig_*.py` (figures); `verify_coldstart.py` and
-`audit_oxts_selfcheck.py` (audits); `reproduce_tables.py` (this package's check).
+generation, same-event matching); `fig_*.py` (figures); `audit_oxts_selfcheck.py` (audits); `reproduce_tables.py` (this package's check).
 
 ## Rebuilding from raw data
 
@@ -232,8 +219,9 @@ uses torch 2.13.0 and the OPAL repository.
 ## Data and licenses
 
 - **Archived release**: Zenodo record https://zenodo.org/records/25712298 (v1.0), version
-  DOI 10.5281/zenodo.25712298, concept DOI https://doi.org/10.5281/zenodo.25712297. The archived zip was frozen before
-  this DOI badge was added to the README; data and code are identical.
+  DOI 10.5281/zenodo.25712298, concept DOI https://doi.org/10.5281/zenodo.25712297. The archived zip is the frozen v1.0
+  snapshot; this repository is the cleaned current version (author-side notes and the
+  earlier cross-check tables were removed after archiving).
 - **Code**: MIT (`LICENSE`). The new code is Copyright (c) 2026 Gang Yang; `src/util.py`
   and the particle-filter modules derive from the PRBonn pole-localization code (MIT,
   Copyright (c) 2021 Hao Dong, Xieyuanli Chen, Cyrill Stachniss, University of Bonn).
@@ -246,8 +234,8 @@ uses torch 2.13.0 and the OPAL repository.
 - **KITTI odometry**: public benchmark. Raw scans and poses are not redistributed here;
   derived products (corner observations, trajectories in the local frame, per-event
   results) are.
-- **OPAL baseline**: results from the authors' released code and official checkpoint;
-  provenance is recorded in `RELEASE_CHECKLIST.md`.
+- **OPAL baseline**: results from the authors' released code (`github.com/kang-1-2-3/OPAL`)
+  and official checkpoint; see `data/kitti/opal/`.
 
 ## Citation
 
@@ -261,7 +249,6 @@ The manuscript reference (authors, journal, volume) will be added upon publicati
 
 ## Known gaps
 
-See `RELEASE_CHECKLIST.md` for the status of each reproducibility item. Open items:
-author names and affiliation in the manuscript (still placeholders there), and the
-observation-stream / map-field reference archives of the v8 workspace
-(`cand_*.npz`, `m2_fields.npz`; the per-event reference tables needed for C1 are included).
+- The manuscript still has placeholder author names and affiliation.
+- Raw KITTI scans, the OPAL checkpoint and OPAL's processed OSM tile files are not
+  redistributed here (the OSM extract itself is in the package zip).

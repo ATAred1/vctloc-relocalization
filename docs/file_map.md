@@ -31,20 +31,12 @@ main tables directly from the per-event files.
 | Fig. 5 | Real-odometry audit | `closed_loop_*_oxts_dense_fineladder_rows.csv` | `tools/audit_oxts_selfcheck.py --fig figs/oxts_selfcheck_audit_685` |
 | Fig. 6 | Robustness: OSM perturbation and heading noise | `mapbias_gate.csv`, `map_dropout.csv`, `odo_noise.csv` | `tools/fig_robustness_2panel.py` (arrays hard-coded from the CSVs) |
 
-## C1 cross-check
-
-| Item | Input files | Script |
-|---|---|---|
-| C1: per-event agreement with the frozen reference, 174/36/36 shared events | `c1_crosscheck/reference_seq*.npz`, `c1_crosscheck/ours_seq*.npz` | `tools/verify_coldstart.py --c1` |
-
 ## Notes
 
 - The adaptive results (`closed_loop_*`) and the fixed-distance scans (`rung_scan*`)
   are separate runs of the same solver; `closed_loop` applies the stopping rule on the
   14-rung ladder and hands over to the particle filter, while `rung_scan` forces an
   answer at every rung without a particle filter.
-- `data/kitti/fields_seq*/map_corners.npz` is present for seq05, seq07, seq09 only
-  (diagnostic output; not used by the reported results).
 - The manuscript figure files in `manuscript_ras/figs/` are copies of the script
   outputs; for Figs. 1, 2 and 6 the exact post-processing (cropping/layout) was done
   interactively and is not archived as a script.
