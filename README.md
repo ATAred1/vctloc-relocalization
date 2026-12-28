@@ -1,47 +1,134 @@
-# Release package
+# Verifiable Relocalization from Sparse LiDAR Wall Corners against Public OSM Vector Maps
 
-Verifiable Relocalization from Sparse LiDAR Wall Corners against Public OSM Vector Maps
-in Urban Environments
+**Code, data and reproducibility package for the manuscript**
+(*Robotics and Autonomous Systems*, under review)
 
-Prepared 2026-12-28. This directory contains the event manifests, per-event result
-tables, processed OSM map products, and the code needed to rebuild the main tables
-and figures of the manuscript. Author names and affiliation are to be added by the
-authors before publication. Repository: https://github.com/ATAred1/vctloc-relocalization
+![Code license: MIT](https://img.shields.io/badge/code%20license-MIT-blue)
+![OSM data: ODbL 1.0](https://img.shields.io/badge/OSM%20data-ODbL%201.0-green)
+![Python 3.11](https://img.shields.io/badge/Python-3.11-3776ab)
+![reproduce_tables: 210/210 checks](https://img.shields.io/badge/reproduce__tables-210%2F210%20checks%20pass-brightgreen)
 
-The OSM extract is at `osm/karlsruhe.osm` (included in the package zip; in the git
-repository, where GitHub's 100 MB per-file limit applies, it is attached to the
-v1.0 release inside the zip instead).
+<img src="figures/overview.png" alt="System overview: OSM map branch and online LiDAR branch feeding the road-constrained search, online self-check and localized pose" width="100%">
 
-## Quick check
+*System overview. Offline, OSM building footprints become a city-scale corner map (655,758 corners) and a drivable road grid. Online, wall corners are extracted from the LiDAR scan and accumulated over several frames. Both feed the road-constrained search (22,392 cells × 120 headings). A pose is accepted only when both self-check signals agree; otherwise the vehicle keeps walking and retries at the next distance rung.*
 
-```
+## What this is
+
+Relocalizing a vehicle from LiDAR against a public OpenStreetMap (OSM) vector map is a low-cost
+alternative to HD maps. The hard part is sparsity: geometric wall corners from a 64-beam LiDAR
+give only four to five points per frame, too few for descriptor matching. This work accumulates
+those corners over a blind walk, searches a road-constrained 2 m grid, reranks candidates with a
+wall-direction fingerprint, and declares a pose only when two self-check signals agree; otherwise
+the vehicle keeps walking to the next rung. The accepted pose is handed to a wall-constrained
+particle filter.
+
+The package contains the event manifests, per-event result tables, processed OSM map products,
+extracted corner observations, and the code that rebuilds the main tables and figures.
+
+## Key results
+
+685 cold-start events on six KITTI odometry sequences (00, 05, 06, 07, 09, 10), simulated
+odometry, 2 m threshold unless noted:
+
+| Metric | Value |
+|---|---|
+| Pooled recall @ 2 m | **79.7 %** (95 % segment-block CI 73.6–84.5 %) |
+| False localization | 12.6 % of events (13.6 % of declarations) |
+| Abstention | 8 % |
+| Median blind walk | 75 m |
+| Real INS (OXTS) odometry, 341 events | 76.8 % @ 2 m |
+| External baseline OPAL, same 343 anchors | 59.2 % (OPAL) vs **80.2 %** (ours) |
+
+<details>
+<summary>Per-sequence results (Table 3 of the manuscript)</summary>
+
+| Seq. | n | Declared % | R@1 | R@2 | R@5 | R@10 | False % | Abstain % | Median D (m) |
+|---|---|---|---|---|---|---|---|---|---|
+| 00 | 290 | 99 | 70.7 | 92.8 | 95.5 | 95.5 | 5.9 | 1 | 60 |
+| 05 | 170 | 92 | 28.8 | 78.8 | 84.7 | 84.7 | 12.9 | 8 | 90 |
+| 06 | 46 | 33 | 21.7 | 23.9 | 23.9 | 23.9 | 8.7 | 67 | 130 |
+| 07 | 59 | 100 | 59.3 | 98.3 | 98.3 | 98.3 | 1.7 | 0 | 40 |
+| 09 | 68 | 94 | 7.4 | 55.9 | 77.9 | 88.2 | 38.2 | 6 | 130 |
+| 10 | 52 | 100 | 48.1 | 69.2 | 94.2 | 96.2 | 30.8 | 0 | 75 |
+| **All** | **685** | **92** | **48.0** | **79.7** | **86.4** | **87.6** | **12.6** | **8** | **75** |
+
+Rates are percentages of all events; Median D is computed over declared events.
+</details>
+
+## Figures
+
+### Ambiguity collapses as the blind walk grows
+
+<img src="figures/ambiguity.png" alt="Coarse-search score maps at D = 30, 45, 60, 90, 150 and 250 m" width="100%">
+
+Same anchor frame (KITTI 00); colour is the coarse-search score normalised within each panel
+(blue: low, red: high), the black dot is ground truth. At 30–60 m several disjoint places are
+nearly as red as the truth (runner-up/first score ratio 0.83–0.86); by 150 m the ratio drops to
+0.40 and one hotspot remains. Colours are not comparable across panels.
+
+### Distance budget against single-frame LiDAR–OSM methods
+
+<img src="figures/distance_budget.png" alt="Recall versus blind-walk distance for five error thresholds" width="100%">
+
+One panel per error threshold. (a)–(c) seq00 (290 anchors, 14 distance rungs) at 1, 5 and 10 m
+against OPAL. (d)–(e) six sequences pooled (694 fixed-distance events) at 2 and 5 m against
+Li *et al.* Horizontal lines are the published single-frame values; markers are measured
+recalls; curves are monotone interpolations between rungs, not additional measurements.
+
+### Risk–coverage of the two-signal gate
+
+<img src="figures/risk_coverage.png" alt="Coverage versus conditional risk for the two-signal gate on 685 events" width="55%">
+
+Each point is a threshold pair (agree$_t$, margin$_n$); the star is the default (6 m, 0.03) on
+685 events.
+
+### Real-odometry (OXTS) audit
+
+<img src="figures/oxts_audit.png" alt="Error bands per sequence and paired simulated versus OXTS errors" width="100%">
+
+Left: error bands per sequence. Right: paired per-event errors, simulated versus OXTS (above the
+diagonal means OXTS is worse).
+
+### Robustness to OSM perturbation and heading noise
+
+<img src="figures/robustness.png" alt="OSM jitter versus bias, and heading noise per frame" width="100%">
+
+(a) OSM perturbation at D = 150 m: random jitter causes genuine mislocks, whereas a global bias
+offsets otherwise correct answers (R@5 stays near 80 %). (b) Heading noise per frame:
+performance is flat between 0.05° and 0.20° and collapses beyond 0.40°.
+
+*Figures are the manuscript figures; the scripts that draw them are in `tools/` (see `docs/file_map.md`).*
+
+## Quick start
+
+Two self-contained checks; no data download needed.
+
+```bash
 python tools/reproduce_tables.py
 ```
 
-reads only the per-event files in `data/kitti/`, rebuilds Table 3 (685-event main
-results), Table 4 (sparse vs dense sampling), Table 6 (OPAL comparison, 343 anchors),
-Table 9 (real OXTS, 341 events), the default operating point of Fig. 4, and the
-fixed-distance curves of Fig. 5, and compares every number with the published value.
-The current output is `reproduce_tables_output.md` (210 checks, 0 failures).
-Requires Python 3 with numpy only.
+reads only the per-event files in `data/kitti/`, rebuilds Table 3 (685-event main results),
+Table 4 (sparse vs dense sampling), Table 6 (OPAL comparison, 343 anchors), Table 9 (real OXTS,
+341 events), the default operating point of Fig. 4, and the fixed-distance curves of Fig. 5, and
+compares every number with the published value: 210 checks, 0 failures
+(`reproduce_tables_output.md`). Requires Python 3 with numpy only.
 
-The C1 cross-check against the frozen reference outputs is a second self-contained
-check (numpy, scipy and scikit-learn):
-
-```
+```bash
 python tools/verify_coldstart.py --seqs 00 --tag lam0.2_locked
 python tools/verify_coldstart.py --seqs 06 10 --tag lam0.2
 ```
 
-It compares the per-event top-1 position errors in `data/kitti/reloc_coldstart_*.npz`
-with `v8_reference/seq*/reloc_eval_v1.npz` on the 174/36/36 shared events of
-seq00/06/10; see `v8_reference/README.md`.
+compares the per-event top-1 position errors in `data/kitti/reloc_coldstart_*.npz` with the
+frozen reference outputs in `v8_reference/seq*/reloc_eval_v1.npz` on the 174/36/36 shared events
+of seq00/06/10: maximum deviation 0.000000 m. Requires numpy, scipy and scikit-learn; see
+`v8_reference/README.md`.
 
 ## Layout
 
 | Path | Content |
 |---|---|
-| `configs/protocol.json` | all fixed parameters (origin, ladder, rule thresholds, search/refinement/PF constants, noise model, bootstrap) |
+| `figures/` | manuscript figures used above |
+| `configs/protocol.json` | all fixed parameters (origin, ladder, rule thresholds, search/refinement/PF constants, noise model, perturbations, bootstrap) |
 | `docs/file_map.md` | which files feed each table and figure |
 | `data/kitti/event_membership.csv` | master ledger: one row per event with membership flags for every event set |
 | `data/kitti/*_events.csv`, `opal343_anchors.csv` | event manifests (see below) |
@@ -54,12 +141,12 @@ seq00/06/10; see `v8_reference/README.md`.
 | `data/kitti/opal/` | OPAL per-frame results, candidate sets, same-event summary (Tables 6 and 9) |
 | `data/kitti/karlsruhe_polemeans.npz`, `P_osm_*.npz`, `fields_seq*/`, `corners_seq*.npz` | processed map, ground-truth trajectories, map fields, extracted wall corners |
 | `data/kitti/lambda_sweep.csv`, `delta_sweep.csv`, `obs_noise.csv`, `odo_noise.csv`, `osm_noise.csv`, `map_dropout.csv`, `mapbias_gate.csv` | sensitivity and perturbation results (Tables 8, 10, 11; Fig. 6) |
+| `data/kitti/reloc_coldstart_{00_lam0.2_locked,06_lam0.2,10_lam0.2}.npz` | cold-start outputs for the 174/36/36 shared events used by the C1 cross-check |
+| `v8_reference/` | frozen reference outputs for the C1 cross-check (per-event tables only) |
 | `src/` | algorithm modules (corner extractor, OSM map, particle filters, KITTI loader) |
 | `tools/` | build, experiment, audit, and figure scripts |
 | `osm/README.md`, `osm/karlsruhe.osm` | OSM extract (364 MB, ODbL), its provenance and checksum, and rebuild instructions |
 | `summaries/` | author-side summary reports kept for cross-checking |
-| `data/kitti/reloc_coldstart_{00_lam0.2_locked,06_lam0.2,10_lam0.2}.npz` | cold-start outputs for the 174/36/36 shared events used by the C1 cross-check |
-| `v8_reference/` | frozen reference outputs for the C1 cross-check (per-event tables only) |
 | `RELEASE_CHECKLIST.md` | status of each reproducibility-review item, open author TODOs, and manuscript corrections made during the audit |
 | `CHECKSUMS.sha256` | SHA-256 of every file in this package (`sha256sum -c CHECKSUMS.sha256`) |
 
@@ -116,7 +203,10 @@ generation, same-event matching); `fig_*.py` (figures); `verify_coldstart.py` an
    `poses.txt`, `calib.txt`, `times.txt` under `data/kitti/sequences/<seq>/` and the
    velodyne scans under the path given by `VELO_ROOT` in `tools/prep_corners.py`
    (edit the constant or pass `--velo-root` if added).
-2. The OSM extract is already at `osm/karlsruhe.osm` (see `osm/README.md`).
+2. The OSM extract is at `osm/karlsruhe.osm` in the package zip (see `osm/README.md`);
+   in this git repository it is attached to the
+   [v1.0 release](https://github.com/ATAred1/vctloc-relocalization/releases/tag/v1.0)
+   inside the zip instead.
 3. `python tools/build_osm_map.py --write` and
    `python tools/build_seq_fields.py --seqs 00 05 06 07 09 10`.
 4. `python tools/prep_corners.py --seq <seq>` for each sequence (writes
@@ -139,9 +229,28 @@ numba 0.67.0, pyproj 3.7.2, shapely 2.1.2, scikit-learn 1.9.0, open3d 0.19.0,
 matplotlib 3.11.1, pyquaternion 0.9.9, transforms3d 0.4.2. OPAL export additionally
 uses torch 2.13.0 and the OPAL repository.
 
+## Data and licenses
+
+- **Code**: MIT (`LICENSE`; upstream license from the PRBonn particle-filter code).
+- **OSM extract** `osm/karlsruhe.osm` (364 MB): © OpenStreetMap contributors, Open Database
+  License 1.0. It is the `karlsruhe.osm` distributed with the OPAL repository
+  (`github.com/kang-1-2-3/OPAL`), SHA-256
+  `14cd317803df246b9d004075746e7a0c36db43e39323e04120356a61d399caa9`, latest element
+  2022-06-20. Included in the package zip attached to the v1.0 release; see `osm/README.md`.
+- **KITTI odometry**: public benchmark. Raw scans and poses are not redistributed here;
+  derived products (corner observations, trajectories in the local frame, per-event
+  results) are.
+- **OPAL baseline**: results from the authors' released code and official checkpoint;
+  provenance is recorded in `RELEASE_CHECKLIST.md`.
+
+## Citation
+
+If you use this package, please cite the manuscript. Author names and the final reference
+will be added upon publication; the archived release will receive a Zenodo DOI.
+
 ## Known gaps
 
-See `RELEASE_CHECKLIST.md` for the status of each reproducibility item. Open items:
-the license copyright line, the repository URL and DOI, and the observation-stream /
-map-field reference archives of the v8 workspace (`cand_*.npz`, `m2_fields.npz`; the
-per-event reference tables needed for C1 are included).
+See `RELEASE_CHECKLIST.md` for the status of each reproducibility item. Open items: the
+license copyright line (author names are still placeholders in the manuscript), the Zenodo
+DOI, and the observation-stream / map-field reference archives of the v8 workspace
+(`cand_*.npz`, `m2_fields.npz`; the per-event reference tables needed for C1 are included).
