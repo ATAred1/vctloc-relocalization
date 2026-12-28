@@ -148,6 +148,7 @@ of seq00/06/10: maximum deviation 0.000000 m. Requires numpy, scipy and scikit-l
 | `osm/README.md`, `osm/karlsruhe.osm` | OSM extract (364 MB, ODbL), its provenance and checksum, and rebuild instructions |
 | `summaries/` | author-side summary reports kept for cross-checking |
 | `RELEASE_CHECKLIST.md` | status of each reproducibility-review item, open author TODOs, and manuscript corrections made during the audit |
+| `LICENSE`, `NOTICE.md` | MIT license text (PRBonn upstream + new code) and the copyright/license breakdown |
 | `CHECKSUMS.sha256` | SHA-256 of every file in this package (`sha256sum -c CHECKSUMS.sha256`) |
 
 ## Event sets
@@ -231,7 +232,10 @@ uses torch 2.13.0 and the OPAL repository.
 
 ## Data and licenses
 
-- **Code**: MIT (`LICENSE`; upstream license from the PRBonn particle-filter code).
+- **Code**: MIT (`LICENSE`). The new code is Copyright (c) 2026 Gang Yang; `src/util.py`
+  and the particle-filter modules derive from the PRBonn pole-localization code (MIT,
+  Copyright (c) 2021 Hao Dong, Xieyuanli Chen, Cyrill Stachniss, University of Bonn).
+  The breakdown is in `NOTICE.md`.
 - **OSM extract** `osm/karlsruhe.osm` (364 MB): © OpenStreetMap contributors, Open Database
   License 1.0. It is the `karlsruhe.osm` distributed with the OPAL repository
   (`github.com/kang-1-2-3/OPAL`), SHA-256
@@ -250,7 +254,7 @@ will be added upon publication; the archived release will receive a Zenodo DOI.
 
 ## Known gaps
 
-See `RELEASE_CHECKLIST.md` for the status of each reproducibility item. Open items: the
-license copyright line (author names are still placeholders in the manuscript), the Zenodo
+See `RELEASE_CHECKLIST.md` for the status of each reproducibility item. Open items:
+author names and affiliation in the manuscript (still placeholders there), the Zenodo
 DOI, and the observation-stream / map-field reference archives of the v8 workspace
 (`cand_*.npz`, `m2_fields.npz`; the per-event reference tables needed for C1 are included).

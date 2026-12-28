@@ -75,9 +75,9 @@ about 62 MB), which are not shipped; the script skips them when absent.
 - [x] OPAL provenance: checkpoint SHA-256; commit bounded to `ddd6b4d` / `80f8d06` (item 12).
 - [x] Perturbation realization seeds recorded (`configs/protocol.json`).
 - [x] Frozen reference tables for `verify_coldstart.py` included (`v8_reference/`).
-- [ ] License: `LICENSE` is the upstream MIT license (PRBonn). Add the authors'
-      copyright line for the new code and confirm the license choice. The OSM extract
-      is ODbL, not MIT.
+- [x] License: `LICENSE` keeps the upstream PRBonn MIT copyright line and adds
+      `Copyright (c) 2026 Gang Yang` for the new code; `NOTICE.md` breaks down the MIT
+      code and the ODbL OSM extract.
 - [x] Repository URL in the Data availability statement: https://github.com/ATAred1/vctloc-relocalization
 - [ ] Zenodo DOI in the Data availability statement.
 - [ ] Optionally include `summaries/` in the public deposit (author-side working notes).
