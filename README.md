@@ -5,8 +5,8 @@ in Urban Environments
 
 Prepared 2026-12-28. This directory contains the event manifests, per-event result
 tables, processed OSM map products, and the code needed to rebuild the main tables
-and figures of the manuscript. Author names, affiliation, and repository URL are to
-be added by the authors before publication.
+and figures of the manuscript. Author names and affiliation are to be added by the
+authors before publication. Repository: https://github.com/ATAred1/vctloc-relocalization
 
 The OSM extract is at `osm/karlsruhe.osm` (included in the package zip; in the git
 repository, where GitHub's 100 MB per-file limit applies, it is attached to the

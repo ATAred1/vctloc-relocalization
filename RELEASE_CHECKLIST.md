@@ -78,5 +78,6 @@ about 62 MB), which are not shipped; the script skips them when absent.
 - [ ] License: `LICENSE` is the upstream MIT license (PRBonn). Add the authors'
       copyright line for the new code and confirm the license choice. The OSM extract
       is ODbL, not MIT.
-- [ ] Repository URL and Zenodo DOI in the Data availability statement.
+- [x] Repository URL in the Data availability statement: https://github.com/ATAred1/vctloc-relocalization
+- [ ] Zenodo DOI in the Data availability statement.
 - [ ] Optionally include `summaries/` in the public deposit (author-side working notes).
