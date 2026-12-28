@@ -7,6 +7,7 @@
 ![OSM data: ODbL 1.0](https://img.shields.io/badge/OSM%20data-ODbL%201.0-green)
 ![Python 3.11](https://img.shields.io/badge/Python-3.11-3776ab)
 ![reproduce_tables: 210/210 checks](https://img.shields.io/badge/reproduce__tables-210%2F210%20checks%20pass-brightgreen)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25712297.svg)](https://doi.org/10.5281/zenodo.25712297)
 
 <img src="figures/overview.png" alt="System overview: OSM map branch and online LiDAR branch feeding the road-constrained search, online self-check and localized pose" width="100%">
 
@@ -232,6 +233,9 @@ uses torch 2.13.0 and the OPAL repository.
 
 ## Data and licenses
 
+- **Archived release**: Zenodo record https://zenodo.org/records/25712298 (v1.0), version
+  DOI 10.5281/zenodo.25712298, concept DOI https://doi.org/10.5281/zenodo.25712297. The archived zip was frozen before
+  this DOI badge was added to the README; data and code are identical.
 - **Code**: MIT (`LICENSE`). The new code is Copyright (c) 2026 Gang Yang; `src/util.py`
   and the particle-filter modules derive from the PRBonn pole-localization code (MIT,
   Copyright (c) 2021 Hao Dong, Xieyuanli Chen, Cyrill Stachniss, University of Bonn).
@@ -249,12 +253,17 @@ uses torch 2.13.0 and the OPAL repository.
 
 ## Citation
 
-If you use this package, please cite the manuscript. Author names and the final reference
-will be added upon publication; the archived release will receive a Zenodo DOI.
+If you use this package, please cite the manuscript and the archived release:
+
+> Yang, G. (2026). *Verifiable Relocalization from Sparse LiDAR Wall Corners against Public
+> OSM Vector Maps in Urban Environments: code, data and reproducibility package (v1.0)*
+> [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25712297
+
+The manuscript reference (authors, journal, volume) will be added upon publication.
 
 ## Known gaps
 
 See `RELEASE_CHECKLIST.md` for the status of each reproducibility item. Open items:
-author names and affiliation in the manuscript (still placeholders there), the Zenodo
-DOI, and the observation-stream / map-field reference archives of the v8 workspace
+author names and affiliation in the manuscript (still placeholders there), and the
+observation-stream / map-field reference archives of the v8 workspace
 (`cand_*.npz`, `m2_fields.npz`; the per-event reference tables needed for C1 are included).

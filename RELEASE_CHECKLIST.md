@@ -66,6 +66,8 @@ about 62 MB), which are not shipped; the script skips them when absent.
    and Data availability names the OSM extract (`karlsruhe.osm` distributed with the
    OPAL repository), its SHA-256 and the latest element date; it also states that the
    extract itself is released with the package.
+6. **Archive DOI**: Data availability now cites the archived release,
+   https://doi.org/10.5281/zenodo.25712297 (concept DOI of the Zenodo record).
 
 ## Author TODOs before publication
 
@@ -79,5 +81,8 @@ about 62 MB), which are not shipped; the script skips them when absent.
       `Copyright (c) 2026 Gang Yang` for the new code; `NOTICE.md` breaks down the MIT
       code and the ODbL OSM extract.
 - [x] Repository URL in the Data availability statement: https://github.com/ATAred1/vctloc-relocalization
-- [ ] Zenodo DOI in the Data availability statement.
+- [x] Zenodo DOI: record https://zenodo.org/records/25712298 (v1.0), version DOI
+      10.5281/zenodo.25712298, concept DOI 10.5281/zenodo.25712297 (cited in the Data
+      availability statement). The package zip is attached to the record
+      (md5 23bbe7ed6f8b6d07ddb8f09c0e175b4c, 72,818,395 bytes).
 - [ ] Optionally include `summaries/` in the public deposit (author-side working notes).
