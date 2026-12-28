@@ -1,0 +1,146 @@
+{
+  "coordinate_frame": {
+    "lon0_deg": 8.422,
+    "lat0_deg": 49.0029,
+    "crs": "EPSG:32632",
+    "note": "Local metric frame shared by karlsruhe_polemeans.npz, P_osm_*.npz, fields_seq*"
+  },
+  "distance_ladder_m": [20, 30, 40, 50, 60, 75, 90, 110, 130, 150, 175, 200, 225, 250],
+  "stopping_rule": {
+    "agree_t_max_m": 6.0,
+    "margin_n_min": 0.03,
+    "delta_frames": 20
+  },
+  "corner_extraction": {
+    "min_plane_points": 20,
+    "min_wall_edge_m": 1.0,
+    "min_wall_points": 30,
+    "min_wall_height_m": 1.2,
+    "temporal_window_frames": 15,
+    "endpoint_radius_m": 1.5,
+    "containment_slack_m": 2.0,
+    "cluster_eps_m": 0.8,
+    "source": "src/virtual_poles_extractor.py, tools/prep_corners.py"
+  },
+  "coarse_search": {
+    "road_grid_res_m": 2.0,
+    "heading_step_deg": 3.0,
+    "heading_bins": 120,
+    "observation_gate_m": 3.0,
+    "gaussian_sigma_m": 1.0,
+    "inlier_prior": 0.55,
+    "likelihood_floor": 0.15,
+    "building_occupied_factor": 0.15,
+    "off_road_distance_m": 2.0,
+    "off_road_factor": 0.10,
+    "path_samples": 12,
+    "path_offroad_threshold_m": 4.0,
+    "path_offroad_factor": 0.10,
+    "source": "tools/reloc_coldstart.py"
+  },
+  "direction_fingerprint": {
+    "top_k": 10,
+    "lambda": 0.2,
+    "dedup_radius_m": 8.0,
+    "gate_m": 3.0,
+    "angle_period_deg": 90.0,
+    "source": "tools/reloc_coldstart.py (dir_score)"
+  },
+  "fine_refinement": {
+    "t_range_m": 1.5,
+    "t_step_m": 0.5,
+    "yaw_range_deg": 4.0,
+    "yaw_step_deg": 0.5
+  },
+  "particle_filter_handover": {
+    "particles": 1000,
+    "wall_beta": 1.0,
+    "wall_d_m": 2.0,
+    "resample_neff_ratio": 0.5,
+    "gate_handoff_m": 3.0,
+    "gate_final_m": 1.0,
+    "anneal_frames": 20,
+    "process_noise_sigma_m": 0.02,
+    "process_noise_yaw_deg": 0.2,
+    "track_len_frames": 250,
+    "recovery_injection": false,
+    "source": "src/particlefilter.py, src/road_constrained_particlefilter.py, tools/exp_closed_loop.py"
+  },
+  "simulated_odometry": {
+    "forward_noise_m_per_frame": 0.02,
+    "lateral_noise_m_per_frame": 0.02,
+    "heading_noise_deg_per_frame": 0.15,
+    "prng": "numpy.random.default_rng(seed), PCG64",
+    "seeds": [1, 2],
+    "note": "Noise is indexed by absolute frame number, so an event sees the same physical trajectory in every window."
+  },
+  "events": {
+    "dense_anchor_step_frames": 30,
+    "sparse_anchor_spacing_frames": [150, 600],
+    "sim_seeds_per_anchor": 2,
+    "real_ins_seeds_per_anchor": 1,
+    "train_sequences": ["00", "05", "07"],
+    "held_out_validation_sequences": ["06", "09", "10"]
+  },
+  "perturbations": {
+    "note": "All seeds are hard-coded in the scripts below; each realization is a deterministic function of the seed, the sequence and the event. Every perturbation run iterates over the 84 sparse-protocol events (data/kitti/ideal_stop_curve.csv) at D = 150 m; the two seq09 k0=150 events (seeds 1 and 2) have no valid window and are absent, leaving the 82 events reported in Tables 10-11.",
+    "observation_noise": {
+      "table": "Table 10 (data/kitti/obs_noise.csv)",
+      "script": "tools/exp_obs_noise.py",
+      "conditions": ["base", "drop10", "drop20", "drop30", "out10", "out20", "drop20_out10"],
+      "prng": "numpy.random.default_rng(seq*1000003 + k0*1009 + seed*101 + cond_index), cond_index = position of the condition in the list",
+      "note": "drop: each observation removed with probability drop; out: max(1, round(out*n)) synthetic observations added uniformly in a 60 m box around the observation centroid. Verified against M_used in obs_noise.csv for seq00, k0=0, seed=1 (all 7 conditions)."
+    },
+    "map_tile_dropout": {
+      "table": "Table 10 (data/kitti/map_dropout.csv)",
+      "script": "tools/exp_map_dropout.py",
+      "tile_m": 50.0,
+      "fractions": [0.0, 0.1, 0.2, 0.3],
+      "prng": "numpy.random.default_rng(20261102), one draw of n_tiles per sequence; re-seeded for each fraction",
+      "note": "Verified against the kept fraction in map_dropout.csv for seq00 (0.9379136, 0.8699968, 0.6979199 for 0.1, 0.2, 0.3)."
+    },
+    "osm_jitter_bias": {
+      "table": "Table 10 (data/kitti/osm_noise.csv)",
+      "script": "tools/exp_osm_noise.py",
+      "sigmas_m": [0.0, 0.25, 0.5, 1.0, 2.0],
+      "biases_m": [0.5, 1.0, 2.0],
+      "bias_direction_deg": 45.0,
+      "prng": "numpy.random.default_rng(12345), independent Gaussian(0, sigma) on x and y of every wall corner; re-seeded per sequence and per sigma",
+      "note": "Bias is deterministic (45 deg direction)."
+    },
+    "odometry_heading_noise": {
+      "table": "Table 10 (data/kitti/odo_noise.csv)",
+      "script": "tools/exp_odo_noise.py",
+      "heading_sigma_deg": [0.05, 0.10, 0.15, 0.20, 0.40, 0.80],
+      "note": "Same generator as simulated_odometry: numpy.random.default_rng(seed) draws forward, lateral and heading noise for the whole sequence once per event seed; heading sigma is swept."
+    },
+    "map_bias_gate": {
+      "table": "Table 11 (data/kitti/mapbias_gate.csv)",
+      "script": "tools/exp_mapbias_gate.py",
+      "biases_m": [0.0, 1.0, 2.0],
+      "bias_direction_deg": 45.0,
+      "note": "Deterministic translation of the whole map; no RNG."
+    }
+  },
+  "reference_check": {
+    "script": "tools/verify_coldstart.py",
+    "reference": "v8_reference/seq<seq>/reloc_eval_v1.npz (frozen predecessor outputs; see v8_reference/README.md)",
+    "ours": "data/kitti/reloc_coldstart_<seq>_<tag>.npz",
+    "commands": ["python tools/verify_coldstart.py --seqs 00 --tag lam0.2_locked",
+                 "python tools/verify_coldstart.py --seqs 06 10 --tag lam0.2"],
+    "shared_events": {"00": 174, "06": 36, "10": 36},
+    "compared": ["err_pos vs err_pospure (top-1 by score, before fingerprint reranking)",
+                 "err_dir vs err (top-1 after direction-fingerprint reranking)"]
+  },
+  "statistics": {
+    "bootstrap_segments_per_sequence": 20,
+    "bootstrap_nonempty_blocks": 116,
+    "bootstrap_resamples": 2000,
+    "bootstrap_seed": 0
+  },
+  "map": {
+    "osm_extract": "osm/karlsruhe.osm (not included; see osm/README.md)",
+    "wall_corners": 655758,
+    "candidate_cells": 22392
+  }
+}
