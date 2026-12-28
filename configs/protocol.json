@@ -124,10 +124,9 @@
   },
   "reference_check": {
     "script": "tools/verify_coldstart.py",
-    "reference": "v8_reference/seq<seq>/reloc_eval_v1.npz (frozen predecessor outputs; see v8_reference/README.md)",
-    "ours": "data/kitti/reloc_coldstart_<seq>_<tag>.npz",
-    "commands": ["python tools/verify_coldstart.py --seqs 00 --tag lam0.2_locked",
-                 "python tools/verify_coldstart.py --seqs 06 10 --tag lam0.2"],
+    "reference": "c1_crosscheck/reference_seq<seq>.npz (frozen predecessor outputs; see c1_crosscheck/README.md)",
+    "ours": "c1_crosscheck/ours_seq<seq>.npz",
+    "command": "python tools/verify_coldstart.py --c1",
     "shared_events": {"00": 174, "06": 36, "10": 36},
     "compared": ["err_pos vs err_pospure (top-1 by score, before fingerprint reranking)",
                  "err_dir vs err (top-1 after direction-fingerprint reranking)"]

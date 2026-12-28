@@ -32,13 +32,12 @@ per-event quantities, both position errors in meters: the top-1 error before
 direction-fingerprint reranking (`err_pos` vs the reference `err_pospure`) and after
 reranking (`err_dir` vs the reference `err`).
 
-**Status: DONE.** `v8_reference/` holds the reference tables of the three sequences,
-`data/kitti/reloc_coldstart_*.npz` the corresponding outputs of this package, and
-`tools/verify_coldstart.py` reproduces the comparison:
+**Status: DONE.** `c1_crosscheck/` holds the reference tables (`reference_seq*.npz`) and
+this package's outputs (`ours_seq*.npz`) for the three sequences, and
+`tools/verify_coldstart.py --c1` reproduces the comparison:
 
 ```
-python tools/verify_coldstart.py --seqs 00 --tag lam0.2_locked
-python tools/verify_coldstart.py --seqs 06 10 --tag lam0.2
+python tools/verify_coldstart.py --c1
 ```
 
 Maximum absolute deviation 0.000000 m on 174/36/36 events (round-off below 1e-12 m).
@@ -76,7 +75,7 @@ about 62 MB), which are not shipped; the script skips them when absent.
 - [x] Raw OSM extract included in the package (`osm/karlsruhe.osm`, 364 MB, ODbL; keep the attribution when depositing).
 - [x] OPAL provenance: checkpoint SHA-256; commit bounded to `ddd6b4d` / `80f8d06` (item 12).
 - [x] Perturbation realization seeds recorded (`configs/protocol.json`).
-- [x] Frozen reference tables for `verify_coldstart.py` included (`v8_reference/`).
+- [x] Frozen reference tables for `verify_coldstart.py` included (`c1_crosscheck/`).
 - [x] License: `LICENSE` keeps the upstream PRBonn MIT copyright line and adds
       `Copyright (c) 2026 Gang Yang` for the new code; `NOTICE.md` breaks down the MIT
       code and the ODbL OSM extract.

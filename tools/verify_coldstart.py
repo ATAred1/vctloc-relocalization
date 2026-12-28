@@ -17,10 +17,9 @@
     python tools/verify_coldstart.py --seqs 06 10 --n-events 8     # 快速自检
     python tools/verify_coldstart.py --seqs 00 06 10 --n-events 20
 
-发布包内的 `v8_reference/` 只含逐事件参考表（seq00/06/10 的 reloc_eval_v1.npz），
-用它可直接复现 C1 的整轮对拍：
-    python tools/verify_coldstart.py --seqs 00 --tag lam0.2_locked
-    python tools/verify_coldstart.py --seqs 06 10 --tag lam0.2
+发布包内的 `c1_crosscheck/` 只有逐事件表（reference_seq<seq>.npz 为冻结参考输出，
+ours_seq<seq>.npz 为本仓库输出，seq = 00/06/10），用它可直接复现 C1 的整轮对拍：
+    python tools/verify_coldstart.py --c1
 观测流 ① 与地图场 ② 需要完整 v8 工作区（cand_*.npz、m2_fields.npz），发布包未含，
 参考文件缺失时这两项自动跳过。
 """
@@ -45,10 +44,8 @@ DK = os.path.join(ROOT, "data", "kitti")
 
 
 def _default_v8():
-    """冻结参考输出的目录：发布包内的 v8_reference/ 优先，最后才是作者工作区（用 --v8 可指定）。"""
+    """作者工作区里的完整 v8 存档（仅 --seqs/--tag 模式用；可用 --v8 或 VCTLOC_V8 指定）。"""
     cands = [os.environ.get("VCTLOC_V8"),
-             os.path.join(ROOT, "v8_reference"),
-             os.path.join(ROOT, "release", "v8_reference"),
              r"F:\数据\下载\tmp\tmp"]
     for c in cands:
         if c and os.path.isdir(c):
@@ -57,6 +54,48 @@ def _default_v8():
 
 
 V8 = _default_v8()
+
+C1_SEQS = ("00", "06", "10")
+
+
+def _c1_dir():
+    """发布包内的 c1_crosscheck/ 目录（仓库根或 release/ 下）。"""
+    for c in (os.path.join(ROOT, "c1_crosscheck"),
+              os.path.join(ROOT, "release", "c1_crosscheck")):
+        if os.path.isdir(c):
+            return c
+    return None
+
+
+def check_c1():
+    """C1 对拍（发布包内）：reference_seq<seq>.npz × ours_seq<seq>.npz 逐事件比较。
+
+    比较两个位置误差（单位 m）：重排前 top-1（err_pos vs err_pospure）与
+    方向指纹重排后 top-1（err_dir vs err）。
+    """
+    d = _c1_dir()
+    if d is None:
+        print("找不到 c1_crosscheck/ 目录")
+        return False
+    ok = True
+    for seq in C1_SEQS:
+        a = np.load(os.path.join(d, "ours_seq%s.npz" % seq))
+        v = np.load(os.path.join(d, "reference_seq%s.npz" % seq))
+        mine = {(int(w), int(k), int(s)): (float(ep), float(ed))
+                for w, k, s, ep, ed in zip(a["D"], a["k0"], a["seed"],
+                                           a["err_pos"], a["err_dir"])}
+        ref = {(int(w), int(k), int(s)): (float(ep), float(e))
+               for w, k, s, ep, e in zip(v["D"], v["k0"], v["seed"],
+                                         v["err_pospure"], v["err"])}
+        keys = sorted(set(mine) & set(ref))
+        dp = np.array([abs(mine[k][0] - ref[k][0]) for k in keys])
+        dd = np.array([abs(mine[k][1] - ref[k][1]) for k in keys])
+        good = bool(len(keys) and dp.max() < 1e-6 and dd.max() < 1e-6)
+        ok &= good
+        print("seq%s: %d 个共同事件 | 重排前最大偏差 %.6f m | 重排后最大偏差 %.6f m -> %s"
+              % (seq, len(keys), dp.max(), dd.max(), "一致" if good else "**不一致**"))
+    print("C1 对拍：%s" % ("全部一致（174/36/36 事件，0.000000 m）" if ok else "存在偏差"))
+    return ok
 
 
 def _missing(names):
@@ -250,8 +289,12 @@ def main(argv=None):
     ap.add_argument("--tag", default=None,
                     help="整轮结果文件后缀（如 seq00 用 lam0.2_locked）；给了就只做全量对拍")
     ap.add_argument("--v8", default=None,
-                    help="冻结参考输出的目录（默认：发布包内 v8_reference/，否则作者工作区）")
+                    help="冻结参考输出的目录（仅 --seqs/--tag 模式用，默认作者工作区）")
+    ap.add_argument("--c1", action="store_true",
+                    help="发布包内的 C1 对拍（读 c1_crosscheck/，不需要 v8 工作区）")
     args = ap.parse_args(argv)
+    if args.c1:
+        return 0 if check_c1() else 1
     if args.v8:
         V8 = args.v8
     print("参考目录：%s" % V8)

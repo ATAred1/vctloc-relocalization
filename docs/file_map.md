@@ -35,7 +35,7 @@ main tables directly from the per-event files.
 
 | Item | Input files | Script |
 |---|---|---|
-| C1: per-event agreement with the frozen reference, 174/36/36 shared events | `data/kitti/reloc_coldstart_00_lam0.2_locked.npz`, `reloc_coldstart_06_lam0.2.npz`, `reloc_coldstart_10_lam0.2.npz`, `v8_reference/seq*/reloc_eval_v1.npz` | `tools/verify_coldstart.py --seqs 00 --tag lam0.2_locked` and `--seqs 06 10 --tag lam0.2` |
+| C1: per-event agreement with the frozen reference, 174/36/36 shared events | `c1_crosscheck/reference_seq*.npz`, `c1_crosscheck/ours_seq*.npz` | `tools/verify_coldstart.py --c1` |
 
 ## Notes
 

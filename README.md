@@ -115,14 +115,13 @@ compares every number with the published value: 210 checks, 0 failures
 (`reproduce_tables_output.md`). Requires Python 3 with numpy only.
 
 ```bash
-python tools/verify_coldstart.py --seqs 00 --tag lam0.2_locked
-python tools/verify_coldstart.py --seqs 06 10 --tag lam0.2
+python tools/verify_coldstart.py --c1
 ```
 
-compares the per-event top-1 position errors in `data/kitti/reloc_coldstart_*.npz` with the
-frozen reference outputs in `v8_reference/seq*/reloc_eval_v1.npz` on the 174/36/36 shared events
+compares the per-event top-1 position errors in `c1_crosscheck/ours_seq*.npz` with the
+frozen reference outputs in `c1_crosscheck/reference_seq*.npz` on the 174/36/36 shared events
 of seq00/06/10: maximum deviation 0.000000 m. Requires numpy, scipy and scikit-learn; see
-`v8_reference/README.md`.
+`c1_crosscheck/README.md`.
 
 ## Layout
 
@@ -142,8 +141,7 @@ of seq00/06/10: maximum deviation 0.000000 m. Requires numpy, scipy and scikit-l
 | `data/kitti/opal/` | OPAL per-frame results, candidate sets, same-event summary (Tables 6 and 9) |
 | `data/kitti/karlsruhe_polemeans.npz`, `P_osm_*.npz`, `fields_seq*/`, `corners_seq*.npz` | processed map, ground-truth trajectories, map fields, extracted wall corners |
 | `data/kitti/lambda_sweep.csv`, `delta_sweep.csv`, `obs_noise.csv`, `odo_noise.csv`, `osm_noise.csv`, `map_dropout.csv`, `mapbias_gate.csv` | sensitivity and perturbation results (Tables 8, 10, 11; Fig. 6) |
-| `data/kitti/reloc_coldstart_{00_lam0.2_locked,06_lam0.2,10_lam0.2}.npz` | cold-start outputs for the 174/36/36 shared events used by the C1 cross-check |
-| `v8_reference/` | frozen reference outputs for the C1 cross-check (per-event tables only) |
+| `c1_crosscheck/` | frozen reference outputs and this package's outputs for the C1 cross-check (7 small npz files + README) |
 | `src/` | algorithm modules (corner extractor, OSM map, particle filters, KITTI loader) |
 | `tools/` | build, experiment, audit, and figure scripts |
 | `osm/README.md`, `osm/karlsruhe.osm` | OSM extract (364 MB, ODbL), its provenance and checksum, and rebuild instructions |
